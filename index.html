@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>AETERNUM UMU: THE LEGACY - AUDIO & TOTAL EDITION</title>
+    <style>
+        :root {
+            --bg: #020202; --umu: #8a151b; --grass: #1a301a; --path: #2b2520;
+            --text: #d0d0d0; --money: #00ff88; --accent: #ff0044; --skin: #ffdbac; --study: #f1c40f;
+            --mental: #3498db; --friends: #9b59b6; --gym-color: #e67e22;
+        }
+        * { box-sizing: border-box; image-rendering: pixelated; }
+        body { background: var(--bg); color: var(--text); font-family: 'Courier New', monospace; margin: 0; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+
+        #narrator-kiosko {
+            background: #000; color: #fff; padding: 15px; text-align: center;
+            border-bottom: 3px solid var(--umu); font-style: italic; min-height: 70px;
+            text-shadow: 1px 1px #000; border-left: 15px solid var(--money);
+        }
+
+        #game-container {
+            position: relative; width: 1000px; height: 400px;
+            background: #0a0a0a; margin: 5px auto;
+            border: 4px solid #333; overflow: hidden;
+            box-shadow: 0 0 50px #000;
+        }
+
+        #world { 
+            position: absolute; width: 2000px; height: 2000px; 
+            background-color: var(--grass);
+            background-image: 
+                radial-gradient(circle, #244224 1px, transparent 1px),
+                linear-gradient(90deg, transparent 500px, var(--path) 500px, var(--path) 580px, transparent 580px),
+                linear-gradient(0deg, transparent 500px, var(--path) 500px, var(--path) 580px, transparent 580px);
+            background-size: 40px 40px, 100% 100%, 100% 100%;
+        }
+
+        .char-hd { position: absolute; width: 36px; height: 50px; z-index: 100; transition: transform 0.1s; }
+        .head { width: 24px; height: 22px; background: var(--skin); margin: 0 auto; border: 3px solid #000; position: relative; }
+        .body-hd { width: 30px; height: 22px; background: #333; margin: -2px auto 0; border: 3px solid #000; position: relative; }
+        .leg { width: 8px; height: 10px; background: #1a1a1a; position: absolute; bottom: -8px; border: 2px solid #000; }
+        .leg.l { left: 6px; } .leg.r { right: 16px; }
+
+        .building { position: absolute; border: 4px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 11px; text-align: center; box-shadow: 8px 8px 0 rgba(0,0,0,0.5); }
+        .campus { background: #5d4037; width: 180px; height: 120px; left: 200px; top: 200px; }
+        .house { background: #455a64; width: 180px; height: 110px; left: 1600px; top: 1600px; }
+        .park { background: #2e7d32; width: 300px; height: 180px; left: 800px; top: 800px; border-radius: 30px; }
+        .club { background: #283593; width: 160px; height: 110px; left: 200px; top: 1600px; }
+        .casino { background: #1b5e20; width: 150px; height: 100px; left: 1400px; top: 150px; }
+        .gym { background: var(--gym-color); width: 150px; height: 110px; left: 1600px; top: 800px; }
+
+        #ui-layer { display: grid; grid-template-columns: 280px 1fr 280px; gap: 10px; padding: 15px; background: #000; border-top: 4px solid var(--umu); flex-grow: 1; }
+        .bar-out { width: 100%; height: 10px; background: #111; border: 1px solid #333; margin: 3px 0; overflow: hidden; }
+        .bar-in { height: 100%; width: 0%; transition: 0.5s; }
+        #event-log { background: #080808; border: 1px solid #222; padding: 8px; height: 80px; overflow-y: auto; color: #00ff00; font-size: 0.75em; margin-bottom: 5px; }
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        button { background: #111; color: #fff; border: 1px solid #444; padding: 7px; cursor: pointer; font-family: inherit; font-size: 0.65em; }
+        button:hover { border-color: var(--money); }
+
+        #mission-panel { background: #111; border: 1px solid var(--study); padding: 5px; color: var(--study); font-size: 0.75em; margin-bottom: 5px; font-weight: bold; }
+
+        #overlay-screen, #tutorial-screen, #event-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.96); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; }
+        #tutorial-screen { display: flex; z-index: 10000; }
+        .tech-box { background: #080808; border: 2px solid var(--money); padding: 25px; max-width: 800px; }
+    </style>
+</head>
+<body>
+
+<div id="tutorial-screen">
+    <div class="tech-box">
+        <h2 style="color:var(--money); text-align:center;">INSTANCIA: EL LEGADO AUDIO-VISUAL</h2>
+        <p><b>OBJETIVO:</b> Sobrevivir hasta los 50 años. Gestiona HP, Salud Mental y Amistades.</p>
+        <p><b>SONIDO:</b> Se ha inicializado el sintetizador de 8-bits. Sube el volumen.</p>
+        <p><b>BECA:</b> 100% estudio = $500. Se cobra al dormir.</p>
+        <p><b>CRÉDITOS:</b> Julio Lopez Torrente, David Thomas Jimenez y Pedro Vivancos Perez.</p>
+        <button onclick="initGame()" style="width:100%; border:2px solid var(--money); color:var(--money); padding:15px; background:none; cursor:pointer;">INICIALIZAR ADN Y AUDIO</button>
+    </div>
+</div>
+
+<div id="event-overlay">
+    <div class="tech-box" style="border-color: var(--accent);">
+        <h1 style="color:var(--accent)">EVENTO: LA TRADICIÓN</h1>
+        <p>Javi: "Venga, fúmate uno conmigo. Si no, no eres de la UMU ni eres ná."</p>
+        <button onclick="completeFirstMission()" style="border-color:var(--accent); color:var(--accent); padding:20px; cursor:pointer; background:none;">ACEPTAR CIGARRO (OBLIGATORIO)</button>
+    </div>
+</div>
+
+<div id="narrator-kiosko">SISTEMA: Audio listo. Ve a la UMU (Esquina superior izquierda).</div>
+
+<div id="game-container">
+    <div id="world">
+        <div id="b-work" class="building campus">UMU</div>
+        <div class="building house">CASA</div>
+        <div class="building park">PARQUE</div>
+        <div class="building club">CLUB</div>
+        <div class="building casino">CASINO</div>
+        <div class="building gym">GIMNASIO</div>
+        
+        <div id="npc-javi" class="char-hd" style="left: 320px; top: 320px;"><div class="head" style="background:#4fc3f7"></div><div class="body-hd"></div></div>
+        <div id="npc-random" class="char-hd" style="left: 850px; top: 850px; display:none;"><div class="head" id="npc-head"></div><div class="body-hd"></div></div>
+        <div id="player" class="char-hd"><div class="head"><div id="ojeras" style="position:absolute; bottom:0; width:100%; height:4px; background:purple; display:none;"></div></div><div class="body-hd"></div><div class="leg l"></div><div class="leg r"></div></div>
+    </div>
+</div>
+
+<div id="ui-layer">
+    <div class="stat-panel">
+        <div>SALUD (HP): <span id="v-hp">100</span>%</div>
+        <div class="bar-out"><div id="b-hp" class="bar-in" style="background:var(--money); width:100%"></div></div>
+        <div>PAZ MENTAL: <span id="v-mp">100</span>%</div>
+        <div class="bar-out"><div id="b-mp" class="bar-in" style="background:var(--mental); width:100%"></div></div>
+        <div>AMISTAD: <span id="v-fr">50</span>%</div>
+        <div class="bar-out"><div id="b-fr" class="bar-in" style="background:var(--friends); width:50%"></div></div>
+        <div style="color:var(--money); margin-top:5px;">CASH: $<span id="v-cash">200</span></div>
+    </div>
+    <div>
+        <div id="mission-panel">MISIÓN: Habla con Javi en la UMU</div>
+        <div id="event-log"></div>
+        <div id="actions" class="action-grid"></div>
+    </div>
+    <div class="stat-panel" style="font-size:0.8em;">
+        <b>EDAD:</b> <span id="v-age">18</span> | <b>ESTUDIO:</b> <span id="v-study">0</span>%
+        <div class="bar-out"><div id="b-study" class="bar-in" style="background:var(--study)"></div></div>
+        <b>ENERGÍA:</b> <span id="v-energy">8</span>/8 | <b>HIJOS:</b> <span id="v-kids">0</span>
+    </div>
+</div>
+
+<div id="overlay-screen">
+    <h1 id="over-title" style="color:var(--umu);">RESUMEN DE VIDA</h1>
+    <div id="over-summary" style="background:#111; padding:20px; border:1px solid #333; text-align:left; font-size:0.8em; max-width:600px;"></div>
+    <button onclick="location.reload()" style="margin-top:20px; color:#fff; background:none; border:1px solid #fff; padding:10px;">REINTENTAR</button>
+</div>
+
+<script>
+    // --- AUDIO ENGINE (Synthesized 8-bit) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let musicOsc;
+
+    function playSound(freq, type, duration, vol=0.1) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playBGM() {
+        const notes = [261.63, 293.66, 329.63, 349.23]; // C4, D4, E4, F4
+        let i = 0;
+        setInterval(() => {
+            if (p.muerto) return;
+            // La música se vuelve más lenta y grave si pierdes paz mental
+            let speed = 500 + (100 - p.mp) * 5;
+            let pitchShift = p.mp / 100;
+            playSound(notes[i] * pitchShift, 'triangle', 0.4, 0.05);
+            i = (i + 1) % notes.length;
+        }, 600);
+    }
+
+    const sfx = {
+        move: () => playSound(150, 'sine', 0.05, 0.02),
+        cough: () => playSound(Math.random() * 100 + 50, 'sawtooth', 0.2, 0.08),
+        coin: () => { playSound(880, 'square', 0.1); setTimeout(() => playSound(1320, 'square', 0.2), 100); },
+        mision: () => { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playSound(f, 'sine', 0.2), i * 100)); },
+        death: () => { [400, 300, 200, 100].forEach((f, i) => setTimeout(() => playSound(f, 'sawtooth', 0.5), i * 200)); }
+    };
+
+    // --- GAME LOGIC ---
+    let p = { 
+        x: 1650, y: 1650, age: 18, sem: 1, hp: 100, mp: 100, fr: 50, cash: 200, energy: 8, 
+        study: 0, smoking: false, kids: 0, kidSmokes: false, partner: false,
+        graduado: false, muerto: false, missionIndex: 0,
+        stats: { smoked: 0, robos: 0, taxes: 0, becas: 0 }
+    };
+
+    const missions = [
+        { text: "Habla con Javi (UMU)", check: () => p.smoking },
+        { text: "Cobra tu Beca (Estudio 100% y dormir)", check: () => p.stats.becas > 0 },
+        { text: "Gradúate y trabaja (Llega a los 22)", check: () => p.graduado },
+        { text: "Forma una familia (Elena)", check: () => p.partner && p.kids > 0 },
+        { text: "Llega a los 50 años", check: () => p.age >= 50 }
+    ];
+
+    const keys = {};
+    window.onkeydown = e => keys[e.code] = true;
+    window.onkeyup = e => keys[e.code] = false;
+
+    function initGame() {
+        audioCtx.resume();
+        playBGM();
+        document.getElementById('tutorial-screen').style.display = 'none';
+        gameLoop();
+    }
+
+    function gameLoop() {
+        if(p.muerto) return;
+        let moved = false;
+        let speed = 5.5;
+        if (keys['ArrowUp'] || keys['KeyW']) { p.y -= speed; moved = true; }
+        if (keys['ArrowDown'] || keys['KeyS']) { p.y += speed; moved = true; }
+        if (keys['ArrowLeft'] || keys['KeyA']) { p.x -= speed; moved = true; }
+        if (keys['ArrowRight'] || keys['KeyD']) { p.x += speed; moved = true; }
+
+        if (moved) {
+            p.x = Math.max(0, Math.min(1960, p.x));
+            p.y = Math.max(0, Math.min(1960, p.y));
+            player.style.left = p.x + 'px';
+            player.style.top = p.y + 'px';
+            world.style.transform = `translate(${500 - p.x}px, ${200 - p.y}px)`;
+            if (Math.random() < 0.1) sfx.move();
+        }
+
+        checkProximity();
+        requestAnimationFrame(gameLoop);
+    }
+
+    function checkProximity() {
+        let near = "Calle";
+        if (inBox(p.x, p.y, 200, 200, 180, 120)) near = "UMU";
+        if (inBox(p.x, p.y, 1600, 1600, 180, 110)) near = "Casa";
+        if (inBox(p.x, p.y, 800, 800, 300, 180)) near = "Parque";
+        if (inBox(p.x, p.y, 200, 1600, 160, 110)) near = "Club";
+        if (inBox(p.x, p.y, 1400, 150, 150, 100)) near = "Casino";
+        if (inBox(p.x, p.y, 1600, 800, 150, 110)) near = "Gym";
+
+        if (p.loc !== near) {
+            p.loc = near;
+            if (p.loc === "UMU" && p.missionIndex === 0) document.getElementById('event-overlay').style.display = "flex";
+            if (p.loc === "Parque") spawnNPC();
+            renderActions();
+        }
+    }
+
+    function inBox(px, py, x, y, w, h) { return px > x - 30 && px < x + w + 30 && py > y - 30 && py < y + h + 30; }
+
+    function completeFirstMission() {
+        p.smoking = true; p.stats.smoked++; p.missionIndex = 1;
+        sfx.cough();
+        sfx.mision();
+        document.getElementById('event-overlay').style.display = "none";
+        p.fr = 100; updateUI();
+    }
+
+    function spawnNPC() {
+        const famous = ["Grefg", "Alcaraz", "Pedro", "David", "Julio"];
+        if (Math.random() < 0.6) {
+            say("SISTEMA: Has visto a " + famous[Math.floor(Math.random()*famous.length)] + " en el parque.");
+        }
+    }
+
+    function renderActions() {
+        const div = document.getElementById('actions'); div.innerHTML = "";
+        if (p.loc === "Casa") {
+            addBtn("DORMIR / PASAR SEMESTRE", passCycle);
+            if (p.cash < 50) addBtn("ROBAR PADRES", () => {
+                if (Math.random() > 0.4) { p.cash += 150; p.stats.robos++; sfx.coin(); say("Robo exitoso."); }
+                else { p.hp -= 30; sfx.death(); say("Pillado."); }
+                p.energy--; updateUI();
+            });
+            if (p.partner && p.age >= 25 && p.kids < 3) addBtn("TENER HIJO (-$500)", () => {
+                if(p.cash >= 500) { p.cash -= 500; p.kids++; p.mp -= 25; sfx.coin(); say("Nuevo hijo."); }
+                updateUI();
+            });
+        }
+        if (p.energy > 0) {
+            if (p.loc === "UMU") {
+                if (!p.graduado) addBtn("ESTUDIAR (+25%)", () => { sfx.move(); doAction("Estudias duro.", 0, -10, 0, 25); });
+                else addBtn("TRABAJAR TURNO", () => {
+                    let pay = 800 - (p.smoking?200:0) - (p.hp<50?200:0);
+                    p.cash += pay; sfx.coin(); doAction("Trabajo. Sueldo: $" + pay, -10, -30, 0, 0);
+                });
+            }
+            if (p.loc === "Gym") addBtn("ENTRENAR (-$50)", () => { sfx.move(); doAction("Gimnasio. +HP", 20, 5, -50, 0); });
+            if (p.loc === "Club") addBtn("FIESTA (-$80)", () => { p.fr = Math.min(100, p.fr+30); sfx.move(); doAction("Fiesta.", -5, 40, -80, 0); });
+            if (p.loc === "Parque" && p.age >= 20 && !p.partner) addBtn("LIGAR ELENA", () => { p.partner = true; sfx.mision(); say("Elena es tu pareja."); updateUI(); });
+            
+            addBtn(p.smoking ? "FUMAR" : "RECAER", () => { 
+                p.smoking = true; p.stats.smoked++; sfx.cough();
+                doAction("Fumas.", -10, 25, -10, 0); 
+                if(p.kids > 0 && Math.random() < 0.3) { p.kidSmokes = true; p.mp -= 30; say("Tu hijo fuma."); }
+            });
+        }
+    }
+
+    function passCycle() {
+        if (p.study >= 100 && !p.graduado) { 
+            p.cash += 500; p.stats.becas++; sfx.coin(); writeLog("¡BECA DE $500 COBRADA!"); 
+        }
+        
+        let tax = 200 + (p.kids * 100) + (p.age > 40 ? 150 : 0);
+        p.cash -= tax; p.stats.taxes += tax;
+        if (p.smoking) p.hp -= (p.age > 35 ? 15 : 8);
+        p.mp -= (p.fr < 30 ? 20 : 0);
+        
+        p.sem++; if (p.sem % 2 == 0) p.age++;
+        p.energy = 8; p.study = 0; p.fr -= 12;
+
+        if (p.age >= 22 && !p.graduado) { 
+            p.graduado = true; 
+            document.getElementById('b-work').innerText = "OFICINA";
+            document.getElementById('b-work').style.background = "#34495e";
+            sfx.mision();
+        }
+        if (missions[p.missionIndex]?.check()) { p.missionIndex++; sfx.mision(); }
+        if (p.age >= 50) finishGame("JUBILACIÓN");
+        updateUI(); renderActions();
+    }
+
+    function doAction(m, hp, mp, c, s) {
+        p.hp = Math.max(0, Math.min(100, p.hp + hp));
+        p.mp = Math.max(0, Math.min(100, p.mp + mp));
+        p.cash += c; p.study = Math.min(100, p.study + s);
+        p.energy--; writeLog(m); updateUI(); renderActions();
+    }
+
+    function updateUI() {
+        document.getElementById('v-hp').innerText = Math.round(p.hp);
+        document.getElementById('v-mp').innerText = Math.round(p.mp);
+        document.getElementById('v-fr').innerText = Math.round(p.fr);
+        document.getElementById('v-cash').innerText = p.cash;
+        document.getElementById('v-age').innerText = p.age;
+        document.getElementById('v-energy').innerText = p.energy;
+        document.getElementById('v-study').innerText = p.study;
+        document.getElementById('v-kids').innerText = p.kids;
+        document.getElementById('b-hp').style.width = p.hp + "%";
+        document.getElementById('b-mp').style.width = p.mp + "%";
+        document.getElementById('b-fr').style.width = p.fr + "%";
+        document.getElementById('b-study').style.width = p.study + "%";
+        document.getElementById('ojeras').style.display = p.mp < 40 ? "block" : "none";
+        document.getElementById('mission-panel').innerText = "MISIÓN: " + (missions[p.missionIndex]?.text || "Sobrevivir");
+        if (p.hp <= 0 || p.cash < 0 || p.mp <= 0) finishGame(p.cash < 0 ? "BANCARROTA" : (p.mp <= 0 ? "COLAPSO MENTAL" : "MUERTE"));
+    }
+
+    function say(t) { document.getElementById('narrator-kiosko').innerText = t; }
+    function writeLog(t) { const log = document.getElementById('event-log'); log.innerHTML = ">> " + t + "<br>" + log.innerHTML; }
+    function addBtn(t, f) { const b = document.createElement('button'); b.innerText = t; b.onclick = f; document.getElementById('actions').appendChild(b); }
+
+    function finishGame(reason) {
+        if(p.muerto) return;
+        p.muerto = true;
+        sfx.death();
+        document.getElementById('overlay-screen').style.display = "flex";
+        document.getElementById('over-summary').innerHTML = `
+            <b>CAUSA:</b> ${reason} | <b>EDAD:</b> ${p.age}<br>
+            <b>BECAS:</b> ${p.stats.becas} | <b>CIGARROS:</b> ${p.stats.smoked}<br>
+            <b>IMPUESTOS:</b> $${p.stats.taxes} | <b>LEGADO:</b> ${p.kidSmokes ? "Hijo fumador." : "Hijos sanos."}<br>
+            <b>CRÉDITOS:</b> Julio Lopez Torrente, David Thomas Jimenez, Pedro Vivancos Perez.
+        `;
+    }
+
+    const player = document.getElementById('player');
+    const world = document.getElementById('world');
+    updateUI();
+</script>
+</body>
+</html>
